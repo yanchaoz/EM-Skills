@@ -25,6 +25,8 @@ Read this file completely when creating or changing a project configuration.
 - `video`: common rendering settings.
 - `neuroglancer`: `.ngvideo` state settings.
 - `specimens`: one object per WSI/section/volume tour.
+- Set `"raw_only": true` inside a specimen and omit `layers` or set it to `[]` for raw-only tours. This skips segmentation reads, isolated, density and combined holds, and segmentation viewer layers. Omission without explicit opt-in remains an error. Rebuild the storyboard in a fresh output root after switching modes.
+- In the rendered raw-only MP4, the overview cuts to a zoom centered on the first stop, so two differently calibrated bars never overlap. Choose bars at least 8 display pixels long and no longer than the frame width minus 100 pixels at all zoom levels. A bar outside those bounds stops the render instead of silently clipping its length.
 - `mesh_render`: common headless mesh-rendering settings.
 - `mesh_scenes`: one object per mesh retrieval, extraction, or turntable task.
 

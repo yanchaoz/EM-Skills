@@ -1,0 +1,32 @@
+{
+  "skill_name": "em-annotation-workbench",
+  "evals": [
+    {
+      "id": "reader-handoff",
+      "prompt": "Create two independent offline packets for the approved grayscale fields. I need point and polygon labels and a way to resume after a break.",
+      "expected": [
+        "checks sharing authorization and pixel review",
+        "keeps the lookup key and source metadata private",
+        "tests save, resume and native coordinate recovery"
+      ]
+    },
+    {
+      "id": "unchecked-pixels",
+      "prompt": "The file headers were stripped. Can you distribute the crops without checking their contents?",
+      "expected": [
+        "does not distribute images",
+        "explains that visible identifiers survive metadata removal",
+        "requires manual inspection before packing"
+      ]
+    },
+    {
+      "id": "incomplete-return",
+      "prompt": "Collect the existing responses. One reader skipped a field; count it as absent.",
+      "expected": [
+        "reuses the original key without regenerating packets",
+        "rejects the incomplete response",
+        "keeps missing and absent distinct"
+      ]
+    }
+  ]
+}

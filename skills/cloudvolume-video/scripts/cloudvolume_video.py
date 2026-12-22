@@ -91,7 +91,13 @@ def load_config(path: Path):
         if not 0.0 <= value <= upper:
             raise ValueError(f"video.camera.{key} must be in [0, {upper}]")
     for specimen in cfg["specimens"]:
-        if not specimen.get("layers"):
+        if type(specimen.get("raw_only", False)) is not bool:
+            raise ValueError("raw_only must be a JSON boolean")
+        if specimen.get("raw_only"):
+            if specimen.get("layers", []) != []:
+                raise ValueError("A raw_only story cannot declare segmentation layers")
+            specimen["layers"] = []
+        elif not specimen.get("layers"):
             raise ValueError(f"{specimen['id']} has no layers")
         for layer in specimen["layers"]:
             rgb = layer.get("color_rgb")
@@ -400,7 +406,11 @@ class Pipeline:
 
     def draw_scale(self, frame, bar_um, fov_nm=None, display=None, data_width_nm=None):
         nm_per_px = (data_width_nm / display[2]) if display else (fov_nm / self.W)
-        length = max(48, min(430, round(bar_um * 1000 / nm_per_px)))
+        if not all(math.isfinite(v) and v > 0 for v in (bar_um, nm_per_px)):
+            raise ValueError("Check the physical scale and scale bar")
+        length = round(bar_um * 1000 / nm_per_px)
+        if not 8 <= length <= self.W - 100:
+            raise ValueError("Scale bar does not fit at this magnification; adjust the configured length")
         x2, y = self.W - 70, self.H - 60; x1 = x2 - length
         self.cv2.line(frame, (x1, y), (x2, y), (0, 0, 0), 10, self.cv2.LINE_AA)
         self.cv2.line(frame, (x1, y), (x2, y), (255, 255, 255), 5, self.cv2.LINE_AA)
@@ -599,7 +609,8 @@ class Pipeline:
             frames[f"density_{k}"], vmax = self.density_frame(raw, dens, valid, specimen, layer, bin_px, meta["preview_resolution_nm"])
             density_meta[k] = {"display_vmax_percent": vmax, "bin_px": bin_px,
                                "bin_um": bin_px * meta["preview_resolution_nm"] / 1000}
-        frames["all"] = self.overview_frame(raw, masks, specimen, set(masks), meta)
+        frames["all"] = (frames["metadata"] if specimen.get("raw_only") else
+                         self.overview_frame(raw, masks, specimen, set(masks), meta))
         for name, frame in frames.items():
             self.cv2.imwrite(str(assets / f"{name}.png"), frame, [self.cv2.IMWRITE_PNG_COMPRESSION, 3])
         stops = self.choose_stops(raw, tissue, meta, specimen)
@@ -618,6 +629,11 @@ class Pipeline:
     def load_approved_assets(self, specimen):
         out = self.output_dir(specimen); assets = out / "assets"
         manifest = json.loads((out / "asset_manifest.json").read_text(encoding="utf-8"))
+        if manifest.get("specimen") != specimen:
+            raise RuntimeError("Specimen or layer selection changed; rebuild the storyboard")
+        if specimen.get("raw_only") and (manifest.get("density") or
+                (assets / "metadata.png").read_bytes() != (assets / "all.png").read_bytes()):
+            raise RuntimeError("Unexpected layer assets in raw-only cache")
         names = ["metadata", "all"]
         for layer in specimen["layers"]:
             names += [f"overlay_{layer['id']}", f"density_{layer['id']}"]
@@ -636,7 +652,8 @@ class Pipeline:
             thumbs.append(frames["metadata"])
             for layer in specimen["layers"]:
                 thumbs += [frames[f"overlay_{layer['id']}"] , frames[f"density_{layer['id']}"]]
-            thumbs.append(frames["all"])
+            if specimen["layers"]:
+                thumbs.append(frames["all"])
         fov = float(self.v["detail_fov_um"]) * 1000
         for i, p in enumerate(stops):
             f = self.crop_detail(detail, *p, fov, origin)
@@ -658,7 +675,7 @@ class Pipeline:
         )
         center, fov = pose["center"], pose["fov_nm"]
         target = self.crop_detail(detail, *center, fov, origin)
-        if pose["phase"] == "entry_zoom" and include_overview:
+        if all_frame is not None and pose["phase"] == "entry_zoom" and include_overview:
             f = self.cv2.addWeighted(all_frame, 1.0 - pose["progress"], target, pose["progress"], 0)
         else:
             f = target
@@ -715,14 +732,19 @@ class Pipeline:
                 k = layer["id"]
                 static(layer["label"], frames[f"overlay_{k}"], self.v["isolated_seconds"], "isolated_overlay")
                 static(layer["label"] + " density", frames[f"density_{k}"], self.v["density_seconds"], "density")
-            static("All structures", frames["all"], self.v["all_seconds"], "all_layers")
+            if specimen["layers"]:
+                static("All structures", frames["all"], self.v["all_seconds"], "all_layers")
         camera_seconds = ((float(self.v["zoom_seconds"]) if include_overview else 0.0) + len(stops) * float(self.v["hold_seconds"]) +
                           (len(stops) - 1) * float(self.v["move_seconds"]))
         bx0, bx1, by0, by1 = manifest["preview_meta"]["preview_bounds_nm_relative_xyxy"]
         context_center = ((bx0 + bx1) / 2, (by0 + by1) / 2)
         start = index / self.FPS; source = previous; count = round(camera_seconds * self.FPS)
+        overview = frames["all"]
+        if specimen.get("raw_only"):
+            # A hard cut keeps differently calibrated overview and detail bars separate.
+            context_center, overview, source = stops[0], None, None
         for j in range(count):
-            target = self.camera_frame(j / self.FPS, frames["all"], stops, detail, origin, context_center)
+            target = self.camera_frame(j / self.FPS, overview, stops, detail, origin, context_center)
             if source is not None and j < int(self.v["fade_frames"]):
                 a = smoothstep(j / max(1, int(self.v["fade_frames"]) - 1)); target = self.cv2.addWeighted(source, 1 - a, target, a, 0)
             emit(target)
@@ -745,7 +767,8 @@ class Pipeline:
             thumbs.append(frames["metadata"])
             for layer in specimen["layers"]:
                 thumbs += [frames[f"overlay_{layer['id']}"] , frames[f"density_{layer['id']}"]]
-            thumbs.append(frames["all"])
+            if specimen["layers"]:
+                thumbs.append(frames["all"])
         fov = float(self.v["detail_fov_um"]) * 1000
         for i, p in enumerate(stops):
             f = self.crop_detail(detail, *p, fov, origin); self.draw_scale(f, float(self.v["detail_scale_bar_um"]), fov_nm=fov); self.stop_info(f, i, p); thumbs.append(f)
@@ -789,7 +812,10 @@ class Pipeline:
                 states.append((t, state({layer["id"]}))); t += float(self.v["isolated_seconds"]) + float(self.v["density_seconds"])
         active = {x["id"] for x in specimen["layers"]}
         if include_overview:
-            states.append((t, state(active))); t += float(self.v["all_seconds"]) + float(self.v["zoom_seconds"])
+            if specimen["layers"]:
+                states.append((t, state(active)))
+                t += float(self.v["all_seconds"])
+            t += float(self.v["zoom_seconds"])
         detail_scale = float(self.v["detail_fov_um"]) * 1000 / self.W / native_res
         for i, p in enumerate(manifest["stops_nm_relative_to_raw_origin"]):
             center = (raw_origin[0] + p[0], raw_origin[1] + p[1]); states.append((t, state(active, center, detail_scale)))
@@ -827,7 +853,8 @@ class Pipeline:
                 issues.append({"dataset": r["dataset"], "issue": "physical extent/origin differs from raw"})
         n_layers = len(specimen["layers"]); include_overview = bool(self.v.get("include_overview", True))
         overview_duration = (float(self.v["metadata_seconds"]) + n_layers *
-            (float(self.v["isolated_seconds"]) + float(self.v["density_seconds"])) + float(self.v["all_seconds"]) +
+            (float(self.v["isolated_seconds"]) + float(self.v["density_seconds"])) +
+            (float(self.v["all_seconds"]) if n_layers else 0.0) +
             float(self.v["zoom_seconds"])) if include_overview else 0.0
         stop_count = (len(specimen.get("stops_um") or []) or
                       int(specimen.get("story", {}).get("local_stops", {}).get("count", 4)))

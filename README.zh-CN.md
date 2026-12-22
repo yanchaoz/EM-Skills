@@ -10,6 +10,8 @@ EM-Skills 将专业 EM 方法封装为按任务路由的 Agent Skills。每个 S
 
 ## Skills 总览
 
+![EM-Skills 能力图：数据准备、重建、标注与审核、空间测量及可视化](docs/capabilities.svg)
+
 | Skill | 适用任务 | 主要输出 |
 | --- | --- | --- |
 | [`discover-vem-datasets`](skills/discover-vem-datasets/SKILL.md) | 从 [awesome-vem-datasets](https://github.com/yanchaoz/awesome-vem-datasets) 检索并审计可用于具体任务的公开数据 | 带证据状态的候选清单、未决元数据、下游交接 manifest |
@@ -21,10 +23,15 @@ EM-Skills 将专业 EM 方法封装为按任务路由的 Agent Skills。每个 S
 | [`review-em-segmentation`](skills/review-em-segmentation/SKILL.md) | 对已有 semantic 或 instance 标签进行独立完整性、指标与可视化审核 | 审核报告、校准对比图、可选人工审批记录 |
 | [`cloudvolume-video`](skills/cloudvolume-video/SKILL.md) | Neuroglancer 数据准备、局部 overlay、密度图、平滑镜头与三维 mesh 展示 | 验证后 precomputed、viewer 交接、MP4、PLY mesh |
 | [`blender-em-cutaway`](skills/blender-em-cutaway/SKILL.md) | 原始 EM 体数据与轮廓 mesh 的同坐标 Blender 可视化、保守阶梯裁剪 | 原生网格 VDB、可编辑场景、分层渲染、几何审计、校验后 PNG |
+| [`em-annotation-workbench`](skills/em-annotation-workbench/SKILL.md) | 分发独立离线阅片包，收集逐视野判断、点与多边形 | 本地 HTML、私有映射、已核对的答卷 |
+| [`em-organelle-spatial-analysis`](skills/em-organelle-spatial-analysis/SKILL.md) | 测量二维或三维掩膜的邻近关系、占比与轴向梯度 | 逐实例表、明确分母的多阈值统计、分箱结果 |
+| [`em-scientific-film`](skills/em-scientific-film/SKILL.md) | 用已核验的图像、短片与授权音轨制作科研影片 | 分镜、时间轴、MP4、可选 SRT、解码检查 |
 
 输入可包括 TIFF、NumPy、Zarr、N5、CloudVolume/precomputed，以及 FIB-SEM、SBF-SEM、ATUM-SEM、ssTEM 等连续切片或体电镜数据。
 
 ## Skills 如何联动
+
+已审核的候选框可导出指定二维切面，交由 `$em-annotation-workbench` 分发和回收，再由 `$review-em-segmentation` 汇总双人一致性和待仲裁项。空间定量直接使用已配准的掩膜；同一视野的原图、分割擦除对比和同倍率三维图可以作为 `$em-scientific-film` 的素材。三条路径可以单独使用。
 
 未配准的连续切片先交给 `$register-serial-em`，再做下游分析。它保留独立体数据边界，使用固定版本的官方后端，验证原始采样网格的 TIFF 与仅 XY 降采样 precomputed。已有合格配准结果可直接导出，无需重跑配准。
 
@@ -68,6 +75,7 @@ EM-Skills 将专业 EM 方法封装为按任务路由的 Agent Skills。每个 S
 请从 yanchaoz/EM-Skills 安装 skills/review-em-segmentation。
 请从 yanchaoz/EM-Skills 安装 skills/cloudvolume-video。
 请从 yanchaoz/EM-Skills 安装 skills/blender-em-cutaway。
+安装此仓库中的 skills/em-annotation-workbench、skills/em-organelle-spatial-analysis 和 skills/em-scientific-film。
 ```
 
 请安装整个目录，而不是只复制 `SKILL.md`。安装后新建 Codex 任务，使 Skills 被重新发现。
@@ -183,6 +191,12 @@ XYZ分辨率为5,5,100 nm。保留原始强度与移动后的边界；缺少模�
 把认可的结果导出为无损 TIFF 和仅 XY 降采样的 CloudVolume，检查前后对比和 XZ/YZ 连续性。
 ```
 
+### 10. 离线标注、空间测量与剪辑（独立示例）
+
+- 用 `$em-annotation-workbench` 将获批视野做成双人离线标注包。管理员映射单独保存，不要发送。
+- 用 `$em-organelle-spatial-analysis` 对比不同阈值下的邻近实例占比和边界占比，列出被排除的对象数和有效组织面积。
+- 用 `$em-scientific-film` 把已核验的静帧与短片排成分镜并输出字幕时间轴，先不渲染。
+
 ## Skill 运行时保留什么
 
 | 关注点 | 处理方式 |
@@ -271,8 +285,12 @@ EM-Skills/
 │   ├── suggest-em-annotations/
 │   ├── bootstrap-em-segmentation/
 │   ├── review-em-segmentation/
+│   ├── em-annotation-workbench/
+│   ├── em-organelle-spatial-analysis/
+│   ├── em-scientific-film/
 │   ├── cloudvolume-video/
 │   └── blender-em-cutaway/
+├── docs/
 ├── examples/
 ├── README.md
 └── README.zh-CN.md
@@ -281,6 +299,10 @@ EM-Skills/
 每个 Skill 都包含凝练的 `SKILL.md`、`agents/` 中的界面元数据，以及按需提供的 `scripts/`、`references/` 和 `evals/`。
 
 ## 技术文档
+
+- [标注与回收](skills/em-annotation-workbench/references/protocol.md)
+- [测量定义](skills/em-organelle-spatial-analysis/references/measurement.md)
+- [影片剪辑](skills/em-scientific-film/references/edit.md)
 
 - 连续切片配准：[Skill](skills/register-serial-em/SKILL.md) · [后端选择](skills/register-serial-em/references/backends.md) · [输入与结果契约](skills/register-serial-em/references/project-contract.md) · [QC](skills/register-serial-em/references/quality.md) · [验证范围](skills/register-serial-em/references/validation.md)
 - 数据发现：[Skill](skills/discover-vem-datasets/SKILL.md) · [目录 schema](skills/discover-vem-datasets/references/catalog-schema.md) · [筛选与交接](skills/discover-vem-datasets/references/selection-and-handoff.md) · [目录快照](skills/discover-vem-datasets/references/datasets.json)

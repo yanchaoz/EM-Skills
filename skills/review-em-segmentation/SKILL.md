@@ -67,6 +67,16 @@ Use `--force` only after checking the exact approval-record target. Never overwr
 - Slice-wise overlays can reveal errors but cannot prove the absence of errors elsewhere in a volume.
 - When candidates use different grids, offsets, bounds, or label meanings, stop before comparison and request a physically aligned artifact.
 
+## Optional two-reader agreement
+
+For an already collected pair of independent `em-annotation-workbench` returns, run only:
+
+```bash
+python scripts/reader_agreement.py decisions.json agreement.json
+```
+
+This checks field keys and pixel identities, then reports the four-category matrix (rows: first return, columns: second), raw agreement and unweighted Cohen's kappa. Undefined kappa stays null. The adjudication list includes disagreement and even concordant uncertain/unusable cases. Confirm reader independence separately. Preserve both returns and ask a human to adjudicate; agreement is neither spatial overlap nor accuracy against truth. Do not merge these marks into a holdout or infer scientific approval.
+
 ## Compose with other EM Skills
 
 Review outputs from `$segneuron-inference`, `$mitonet-inference`, `$bootstrap-em-segmentation`, or another pinned segmentation workflow after their artifact identities and physical grids are fixed. Return the review report, comparison figures, approval record if any, and blocking findings to the upstream Skill. Do not use this Skill to choose beta/profile values from object count alone or to convert draft annotations into final truth.

@@ -1,0 +1,32 @@
+{
+  "skill_name": "em-scientific-film",
+  "evals": [
+    {
+      "id": "storyboard-only",
+      "prompt": "Prepare a storyboard from approved stills and a trimmed video. Include subtitles and stop before encoding.",
+      "expected": [
+        "checks source status, frame rate and offsets",
+        "produces a frame-indexed timeline and review images",
+        "does not render the final cut"
+      ]
+    },
+    {
+      "id": "stale-edit",
+      "prompt": "A source clip has changed since the storyboard was reviewed. Reuse that board for export.",
+      "expected": [
+        "detects the source mismatch",
+        "requests a refreshed storyboard before rendering",
+        "does not silently replace scientific evidence"
+      ]
+    },
+    {
+      "id": "final-cut",
+      "prompt": "Make a short film with licensed narration and music from the approved timeline.",
+      "expected": [
+        "checks audio timing and rights",
+        "keeps a subtitle sidecar when captions exist",
+        "checks decoded frame count and audio and flags cuts for human review"
+      ]
+    }
+  ]
+}

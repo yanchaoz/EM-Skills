@@ -1,0 +1,4 @@
+interface:
+  display_name: "EM Organelle Spatial Analysis"
+  short_description: "Quantify calibrated proximity and spatial density"
+  default_prompt: "Use $em-organelle-spatial-analysis to measure proximity with explicit physical denominators."

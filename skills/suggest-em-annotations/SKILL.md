@@ -76,6 +76,16 @@ When this Skill is invoked by `$bootstrap-em-segmentation`, require the same sou
 
 The current selector optimizes embedding coverage; it does not automatically detect segmentation errors. Preserve accepted and rejected proposals, expert correction provenance, and corrected-label hashes. Return the approved queue to `$bootstrap-em-segmentation` for the training-data handoff and held-out comparison.
 
+## Optional offline plane handoff
+
+After finalization, for **explicitly requested 2D annotation** only, export private fields from the exact source file:
+
+```bash
+python scripts/export_reader_fields.py final_annotation_queue.json raw.npy derived/planes --offset 0
+```
+
+Choose a zero-based z offset from each accepted box or `--all-planes`. Requires NumPy, Pillow and a uint8 ZYX NPY or memory-mappable TIFF (tifffile). The exporter checks the file hash, bounds and acceptance status. Verify the split and every output plane; this adapter is not a holdout audit or a substitute for 3D proofreading. The local config starts with `pixels_reviewed: false`. After authorized inspection, set the protocol, reader count and class count before packing with the optional `em-annotation-workbench` skill. Never distribute the private mapping or raw export directory.
+
 ## Expected outputs
 
 - Embedding provenance: `embedding_run.json`, `project.json`, `positions_zyx.npy`, `embeddings.npy`.
