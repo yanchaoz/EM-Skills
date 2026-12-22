@@ -1,0 +1,4 @@
+interface:
+  display_name: "EM Annotation Workbench"
+  short_description: "Prepare offline blinded fields and validate returns"
+  default_prompt: "Use $em-annotation-workbench to build an offline masked-reader package and check returned labels."

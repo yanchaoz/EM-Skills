@@ -1,0 +1,13 @@
+{
+  "axes": "yx",
+  "spacing_nm": [4, 3],
+  "origin_nm": [0, 0],
+  "source": "source.npy",
+  "target": "target.npy",
+  "valid": "valid.npy",
+  "source_kind": "instance",
+  "aligned": false,
+  "thresholds_nm": [3, 6, 12],
+  "min_pixels": 2,
+  "binning": {"axis": "x", "width_nm": 24}
+}

@@ -1,0 +1,8 @@
+{
+  "size": [640, 360],
+  "fps": 24,
+  "shots": [
+    {"path": "shape-0.png", "kind": "synthetic", "frames": 36, "caption": "Synthetic outlines"},
+    {"path": "shape-1.png", "kind": "synthetic", "frames": 36, "caption": "Synthetic fill"}
+  ]
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "EM Scientific Film"
+  short_description: "Edit verified microscopy shots into a timed film"
+  default_prompt: "Use $em-scientific-film to plan a microscopy film and check the storyboard before encoding."

@@ -1,0 +1,13 @@
+{
+  "raw": "intensity.npy",
+  "aligned_yx": false,
+  "spacing_nm_yx": [4, 4],
+  "scale_bar_nm": 120,
+  "steps": 16,
+  "line_px": 2,
+  "stages": [
+    {"kind": "raw"},
+    {"kind": "semantic", "labels": "binary.npy", "rgb": [40, 200, 150]},
+    {"kind": "instance", "labels": "ids.npy"}
+  ]
+}

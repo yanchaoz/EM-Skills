@@ -16,6 +16,8 @@ Use one Skill for a focused task—such as auditing metadata, comparing beta val
 
 ## Skills at a glance
 
+![EM-Skills: preparation, reconstruction, annotation and review, spatial measurement, visualization and editing](docs/capabilities.svg)
+
 | Skill | Use it for | Main outputs |
 | --- | --- | --- |
 | [`discover-vem-datasets`](skills/discover-vem-datasets/SKILL.md) | Search and audit the [awesome-vem-datasets](https://github.com/yanchaoz/awesome-vem-datasets) catalog for task-ready public data | evidence-aware shortlist, unresolved metadata, downstream handoff manifest |
@@ -27,10 +29,15 @@ Use one Skill for a focused task—such as auditing metadata, comparing beta val
 | [`review-em-segmentation`](skills/review-em-segmentation/SKILL.md) | Independent integrity, metric, and visual review of existing semantic or instance labels | review report, calibrated comparison figures, optional human approval record |
 | [`cloudvolume-video`](skills/cloudvolume-video/SKILL.md) | [Neuroglancer](https://github.com/google/neuroglancer) preparation, local-field overlays, density views, smooth camera tours, and 3D mesh presentation | verified precomputed sources, viewer handoff, MP4, PLY mesh |
 | [`blender-em-cutaway`](skills/blender-em-cutaway/SKILL.md) | Source-aligned EM volume and contour-mesh figures with conservative stepped cutaways | native-grid VDB, editable Blender scene, render passes, geometry audits, verified PNG |
+| [`em-annotation-workbench`](skills/em-annotation-workbench/SKILL.md) | Collect independent offline field ratings, points and polygons | HTML packets, private key, checked returns |
+| [`em-organelle-spatial-analysis`](skills/em-organelle-spatial-analysis/SKILL.md) | Quantify calibrated 2D/3D proximity, occupancy and axial gradients | object table, threshold summaries with denominators, spatial bins |
+| [`em-scientific-film`](skills/em-scientific-film/SKILL.md) | Edit approved stills, clips and licensed audio | storyboards, timeline, MP4, optional SRT, decode report |
 
 Supported inputs include TIFF, NumPy, Zarr, N5, CloudVolume/precomputed, and other serial-section or volume EM datasets, including FIB-SEM, SBF-SEM, ATUM-SEM, and ssTEM.
 
 ## How the Skills work together
+
+Export requested planes from a reviewed selection for `$em-annotation-workbench`, then use `$review-em-segmentation` to flag reader disagreements. Spatial measurement uses aligned masks directly. Raw-only tours, same-field reveal comparisons and scale-checked cutaways can feed `$em-scientific-film` independently.
 
 Unaligned serial sections go to `$register-serial-em` before downstream analysis. It preserves independent volume boundaries, uses pinned official backends, and verifies native-grid TIFF or XY-only precomputed delivery. Accepted alignment can be exported without rerunning registration.
 
@@ -74,6 +81,7 @@ Install skills/bootstrap-em-segmentation from yanchaoz/EM-Skills.
 Install skills/review-em-segmentation from yanchaoz/EM-Skills.
 Install skills/cloudvolume-video from yanchaoz/EM-Skills.
 Install skills/blender-em-cutaway from yanchaoz/EM-Skills.
+From this repository, install skills/em-annotation-workbench, skills/em-organelle-spatial-analysis, and skills/em-scientific-film.
 ```
 
 Install the full directory, not only `SKILL.md`, then start a new Codex task so the Skills can be discovered.
@@ -198,6 +206,12 @@ methods. Export accepted results as lossless TIFF and XY-only CloudVolume pyrami
 then inspect before/after and XZ/YZ continuity.
 ```
 
+### 10. Offline review, spatial analysis and editing (independent examples)
+
+- Use `$em-annotation-workbench` to prepare two independent offline packets from approved fields. Keep the key separate and do not distribute.
+- Use `$em-organelle-spatial-analysis` to compare object and boundary fractions across cutoffs. Report excluded counts and valid area.
+- Use `$em-scientific-film` to storyboard verified stills and clips with timed subtitles. Stop before encoding.
+
 ## What a Skill run preserves
 
 | Concern | Behavior |
@@ -292,8 +306,12 @@ EM-Skills/
 │   ├── suggest-em-annotations/
 │   ├── bootstrap-em-segmentation/
 │   ├── review-em-segmentation/
+│   ├── em-annotation-workbench/
+│   ├── em-organelle-spatial-analysis/
+│   ├── em-scientific-film/
 │   ├── cloudvolume-video/
 │   └── blender-em-cutaway/
+├── docs/
 ├── examples/
 ├── README.md
 └── README.zh-CN.md
@@ -302,6 +320,10 @@ EM-Skills/
 Each Skill contains a concise `SKILL.md`, UI metadata under `agents/`, executable helpers under `scripts/` when required, task-specific documentation under `references/`, and focused cases under `evals/`.
 
 ## Technical documentation
+
+- [Reader protocol](skills/em-annotation-workbench/references/protocol.md)
+- [Measurement contract](skills/em-organelle-spatial-analysis/references/measurement.md)
+- [Editing contract](skills/em-scientific-film/references/edit.md)
 
 - Serial EM registration: [Skill](skills/register-serial-em/SKILL.md) · [backend selection](skills/register-serial-em/references/backends.md) · [project/result contract](skills/register-serial-em/references/project-contract.md) · [QC](skills/register-serial-em/references/quality.md) · [validation scope](skills/register-serial-em/references/validation.md)
 - Blender EM cutaway: [Skill](skills/blender-em-cutaway/SKILL.md) · [configuration](skills/blender-em-cutaway/references/configuration.md) · [operations](skills/blender-em-cutaway/references/operations.md) · [quality gates](skills/blender-em-cutaway/references/quality-gates.md) · [case record](skills/blender-em-cutaway/references/case-study.zh-CN.md)

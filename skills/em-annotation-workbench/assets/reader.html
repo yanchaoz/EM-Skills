@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>EM · Offline annotation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#12191f;color:#eef5fa;font:15px/1.4 system-ui}
+header,nav,.tools,footer{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:14px 3%}
+header{border-bottom:1px solid #344450}h1{font-size:19px;margin:0 24px 0 0}
+#status{color:#87e1cb;margin-left:auto}main{margin:0 3%}nav,.tools{padding:12px 0}
+button,label,select{font:inherit;color:inherit}button,select,.file{border:1px solid #465b6c;border-radius:6px;padding:7px 13px;background:#23313e}
+button:hover,.file:hover{background:#334a59}button:disabled{opacity:.42}button:not(:disabled),.file{cursor:pointer}
+.accent{background:#8be0cb;color:#112927;border-color:#8be0cb;font-weight:600}.accent:hover{background:#acffdf}
+#view{overflow:auto;height:55vh;background:#070b0f;border:1px solid #344450}
+canvas{display:block;margin:auto;cursor:crosshair;image-rendering:pixelated;touch-action:manipulation}
+#pos{font-variant-numeric:tabular-nums}#scale{color:#b3c6d6}#note{color:#ffd893}
+footer{font-size:13px;color:#b3c6d6;padding-top:0}.file:focus-within{outline:2px solid}
+input[type=file]{width:1px;height:1px;opacity:0;position:absolute}
+</style>
+</head>
+<body>
+<header><h1>EM / Field review</h1><span id="status" aria-live="polite"></span>
+<label class="file">Resume<input id="resume" type="file" accept=".json"></label>
+<button id="save">Save progress</button><button id="submit" class="accent">Export decisions</button></header>
+<main>
+<nav><button id="prev">Previous</button><strong id="pos"></strong><button id="next">Next</button>
+<span id="scale"></span><button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button>
+<label><input id="show" type="checkbox" checked> Marks</label></nav>
+<div id="view"><canvas id="image" aria-label="Grayscale field. Click to add a point or contour vertex."></canvas></div>
+<div class="tools">
+<label>Tool <select id="mode"><option value="point">Point</option><option value="polygon">Polygon</option></select></label>
+<label>Class <select id="label"></select></label>
+<button id="finish">Close polygon</button><button id="undo">Undo</button>
+<label>Field <select id="decision">
+<option value="">Not rated</option><option value="present">Present</option><option value="absent">Absent</option>
+<option value="uncertain">Uncertain</option><option value="unusable">Unusable</option>
+</select></label><span id="note" role="alert"></span>
+</div>
+</main>
+<footer>Click to mark. Finish or undo each contour before navigating. Save before closing; nothing is uploaded or stored automatically.</footer>
+<script type="application/json" id="packet">__TASK_JSON__</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const task = JSON.parse($("packet").textContent);
+const canvas = $("image"), ctx = canvas.getContext("2d");
+const colors = ["#53f5d5","#ffa453","#bc9cff","#ff6fa9","#9ccaff","#fff468","#d5fc77","#fff"];
+for(let i=1;i<=task.classes;i++) $("label").add(new Option(String(i),String(i)));
+let answers = task.fields.map(f=>({code:f.code,decision:"",marks:[]}));
+let index=0, draft=[], picture=null, zoom=1, dirty=false;
+function inform(s){$("note").textContent=s;}
+function current(){return answers[index];}
+function incomplete(){
+  if(!draft.length) return false;
+  inform("Close or undo the unfinished contour."); return true;
+}
+function paint(){
+  if(!picture || !picture.naturalWidth) return;
+  ctx.drawImage(picture,0,0);
+  if(!$("show").checked) return;
+  const width=Math.max(1,2/zoom);
+  ctx.lineWidth=width;
+  for(const m of [...current().marks,{points:draft,label:+$("label").value,kind:"open"}]){
+    if(!m.points.length) continue;
+    ctx.fillStyle=ctx.strokeStyle=colors[m.label-1];
+    ctx.beginPath();
+    for(const [x,y] of m.points) ctx.lineTo(x+.5,y+.5);
+    if(m.kind==="polygon") ctx.closePath();
+    ctx.stroke();
+    for(const [x,y] of m.points){
+      ctx.beginPath();ctx.arc(x+.5,y+.5,width*1.8,0,2*Math.PI);ctx.fill();
+    }
+  }
+}
+function refresh(){
+  $("status").textContent=answers.filter(a=>a.decision).length+" / "+answers.length+" rated";
+  $("finish").disabled=draft.length<3;
+  $("mode").disabled=$("label").disabled=!!draft.length;
+  $("undo").disabled=!draft.length && !current().marks.length;
+  paint();
+}
+function size(k){
+  zoom=Math.max(.01,Math.min(k,16));
+  canvas.style.width=canvas.width*zoom+"px"; canvas.style.height=canvas.height*zoom+"px";paint();
+}
+function fit(){size(Math.min(($("view").clientWidth-4)/canvas.width,($("view").clientHeight-4)/canvas.height));}
+function go(i){
+  if(incomplete() || i<0 || i>=answers.length) return;
+  index=i; inform("");
+  const f=task.fields[i];
+  $("pos").textContent="Field "+(i+1)+" of "+answers.length;
+  $("prev").disabled=!i; $("next").disabled=i===answers.length-1;
+  $("decision").value=current().decision;
+  $("scale").textContent=f.size.join(" × ")+" px  ·  y,x: "+f.spacing.join(", ")+" nm/px";
+  canvas.width=f.size[0]; canvas.height=f.size[1];
+  const image=new Image(); picture=image;
+  image.onload=()=>{if(image===picture){fit();refresh();}};
+  image.onerror=()=>inform("Unreadable field. Contact the coordinator.");
+  image.src="data:image/png;base64,"+f.png;
+}
+function change(){dirty=true;inform("");refresh();}
+canvas.onclick=e=>{
+  if(!picture.naturalWidth || !$("show").checked) return;
+  if(current().marks.length>=10000){inform("Field mark limit reached.");return;}
+  if(draft.length>=4096){inform("Vertex limit reached. Close the polygon or undo.");return;}
+  if(["absent","unusable"].includes(current().decision)){inform("Change field rating first.");return;}
+  const box=canvas.getBoundingClientRect();
+  const pt=[Math.floor((e.clientX-box.left)*canvas.width/box.width),Math.floor((e.clientY-box.top)*canvas.height/box.height)];
+  if(pt.some((v,i)=>v<0||v>=task.fields[index].size[i])) return;
+  if($("mode").value==="point") current().marks.push({kind:"point",label:+$("label").value,points:[pt]});
+  else draft.push(pt);
+  change();
+};
+function validPolygon(points){
+  return points.length>2 && points.reduce((a,[x,y],i)=>{
+    const [u,v]=points[(i+1)%points.length];return a+x*v-y*u;
+  },0)!==0;
+}
+$("finish").onclick=()=>{
+  if(current().marks.length>=10000){inform("Field mark limit reached.");return;}
+  if(!validPolygon(draft)){inform("Add a non-collinear vertex.");return;}
+  current().marks.push({kind:"polygon",label:+$("label").value,points:draft});draft=[];change();
+};
+$("undo").onclick=()=>{if(draft.length)draft.pop();else current().marks.pop();change();};
+$("show").onchange=paint;
+$("decision").onchange=e=>{
+  if((draft.length||current().marks.length)&&["absent","unusable"].includes(e.target.value)){
+    e.target.value=current().decision;inform("Undo marks first.");return;
+  }
+  current().decision=e.target.value;change();
+};
+$("prev").onclick=()=>go(index-1); $("next").onclick=()=>go(index+1);
+$("plus").onclick=()=>size(zoom*1.5);$("minus").onclick=()=>size(zoom/1.5);$("fit").onclick=fit;
+function output(final){
+  if(incomplete()) return;
+  const missing=answers.findIndex(a=>!a.decision);
+  if(final&&missing>=0){go(missing);inform("Rate this field first.");return;}
+  const json=JSON.stringify({kind:task.kind,reader:task.reader,answers});
+  const blob=new Blob([json],{type:"application/json"});
+  if(blob.size>32*1024*1024){inform("Return too large. Contact coordinator.");return;}
+  const link=document.createElement("a");
+  link.href=URL.createObjectURL(blob);link.download=(final?"return-":"progress-")+task.reader+".json";
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000);dirty=false;inform("Check your downloaded JSON.");
+}
+$("save").onclick=()=>output(false);$("submit").onclick=()=>output(true);
+function valid(a,i){
+  const f=task.fields[i];
+  return a.code===f.code && ["","present","absent","uncertain","unusable"].includes(a.decision)
+    && Array.isArray(a.marks) && a.marks.length<=10000
+    && (!["absent","unusable"].includes(a.decision)||!a.marks.length)
+    && a.marks.every(m=> Number.isInteger(m.label)&&m.label>0&&m.label<=task.classes
+       && Array.isArray(m.points)&&m.points.length<=4096
+       && m.points.every(p=>Array.isArray(p)&&p.length===2&&p.every((v,k)=>Number.isInteger(v)&&v>=0&&v<f.size[k]))
+       && (m.kind==="point"?m.points.length===1:m.kind==="polygon"&&validPolygon(m.points)));
+}
+$("resume").onchange=async e=>{
+  const file=e.target.files[0];e.target.value="";
+  if(!file||incomplete()) return;
+  try{
+    if(file.size>32*1024*1024) throw Error();
+    const d=JSON.parse(await file.text());
+    if(d.kind!==task.kind||d.reader!==task.reader||!Array.isArray(d.answers)||
+       d.answers.length!==answers.length||!d.answers.every(valid)) throw Error();
+    if(dirty&&!confirm("Replace your current unsaved work?"))return;
+    answers=d.answers.map(({code,decision,marks})=>({code,decision,marks:marks.map(({kind,label,points})=>({kind,label,points}))}));
+    dirty=false;go(Math.max(0,answers.findIndex(a=>!a.decision)));
+  }catch{inform("Invalid file or different packet.");}
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue="";}};
+go(0);
+</script>
+</body>
+</html>

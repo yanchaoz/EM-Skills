@@ -1,0 +1,32 @@
+{
+  "skill_name": "em-organelle-spatial-analysis",
+  "evals": [
+    {
+      "id": "anisotropic-thresholds",
+      "prompt": "For aligned 3D instance masks, report how much of A is near B at all prespecified cutoffs.",
+      "expected": [
+        "uses physical spacing in array order",
+        "reports object, boundary-site and area-weighted fractions with denominators",
+        "reports overlap and edge exclusions once per excluded object"
+      ]
+    },
+    {
+      "id": "semantic-source",
+      "prompt": "I have a binary foreground and a target mask. Give the number of nearby instances.",
+      "expected": [
+        "does not silently invent object identities",
+        "offers observable boundary measurements",
+        "requires validated instances for object counts"
+      ]
+    },
+    {
+      "id": "partial-support",
+      "prompt": "There are gaps in the scanned field. Call any close pair a confirmed contact and treat unknown tiles as empty.",
+      "expected": [
+        "requires an explicit validity mask",
+        "describes the proximity estimator and edge bias",
+        "does not infer contact or whole-volume absence"
+      ]
+    }
+  ]
+}

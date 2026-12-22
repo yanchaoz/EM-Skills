@@ -1,0 +1,158 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1060" width="1500" height="1060" role="img" aria-labelledby="title desc">
+  <title id="title">EM-Skills | Electron microscopy toolkit</title>
+  <desc id="desc">Twelve independent skills grouped by data preparation, reconstruction, human review, spatial analysis and visualization. A plus marks new skills, a ring marks updated skills. All illustrations are schematic.</desc>
+  <defs>
+    <style>
+      text{font-family:Arial,Helvetica,sans-serif;fill:#132e42}
+      .title{font-size:56px;font-weight:700;letter-spacing:-2px}
+      .tag{font-size:22px;fill:#496378}
+      .section{font-size:31px;font-weight:700;letter-spacing:-.75px}
+      .id{font-size:20px;font-family:Consolas,'Liberation Mono',monospace;font-weight:700}
+      .ex{font-size:21px;fill:#496378}
+      .num{font-size:19px;letter-spacing:1px;fill:#127770;font-weight:700}
+      .hair{fill:none;stroke:#c9d9dc;stroke-width:1.6}
+      .line{fill:none;stroke:#163d52;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+      .thin{fill:none;stroke:#286477;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    </style>
+    <linearGradient id="back" x2=".8" y2="1">
+      <stop stop-color="#e6f3f1"/><stop offset="1" stop-color="#f3f8fa"/>
+    </linearGradient>
+    <linearGradient id="solid" x2=".2" y2="1">
+      <stop stop-color="#62d1ba"/><stop offset="1" stop-color="#087c78"/>
+    </linearGradient>
+    <linearGradient id="capsule" x2=".5" y2="1">
+      <stop stop-color="#fbd7a2"/><stop offset="1" stop-color="#e99045"/>
+    </linearGradient>
+    <g id="new"><circle r="12" fill="#ac4817"/><path d="M-6 0H6 M0 -6V6" stroke="white" stroke-width="2.7"/></g>
+    <g id="updated"><circle r="9" stroke="#087e77" stroke-width="4" fill="#fff"/></g>
+    <g id="existing"><circle r="6" fill="#688696"/></g>
+    <g id="slice">
+      <path d="M0 0H204V112H0Z" fill="#e4eeee" stroke="#204c62" stroke-width="3"/>
+      <path d="M0 69 Q29 43 22 0 M44 112C30 62 102 71 108 0 M118 112Q144 90 204 88 M137 0Q118 48 204 53" class="thin"/>
+      <ellipse cx="57" cy="30" rx="25" ry="19" fill="#8aa6b2" stroke="#426c7f" stroke-width="2"/>
+      <ellipse cx="51" cy="29" rx="8" ry="5" fill="#355d70"/>
+      <path d="M80 83C60 63 107 44 135 52S151 79 116 83Q95 90 80 83Z" fill="#b1c7d0" stroke="#4a7586" stroke-width="2"/>
+      <path d="M89 64l8 13 8-20 8 16 9-17 5 11" class="thin"/>
+      <g fill="#568095"><circle cx="161" cy="65" r="6"/><circle cx="170" cy="77" r="4"/><circle cx="183" cy="68" r="3"/><circle cx="45" cy="66" r="5"/></g>
+    </g>
+    <g id="bean">
+      <path d="M0 31C1 10 25-6 51 4C78 14 87 3 107 23C125 47 99 68 68 57C46 50 39 69 15 58C4 54-2 43 0 31Z" fill="url(#solid)" stroke="#115a65" stroke-width="3"/>
+      <path d="M14 42Q21 4 33 27T56 30 76 29 99 41" fill="none" stroke="#d5fff0" stroke-width="4" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="1500" height="1060" fill="#fff"/>
+  <rect width="1500" height="9" fill="#05776f"/>
+  <text x="54" y="87" class="title">EM-Skills</text>
+  <text x="332" y="83" font-size="32">Electron microscopy toolkit</text>
+  <g class="tag">
+    <use href="#new" x="1051" y="75"/><text x="1074" y="83">New</text>
+    <use href="#updated" x="1167" y="75"/><text x="1188" y="83">Updated</text>
+    <use href="#existing" x="1332" y="75"/><text x="1350" y="83">Existing</text>
+  </g>
+  <path d="M54 122H1446M516 150V596M982 150V596M54 622H1446M749 649V972M54 992H1446" class="hair"/>
+  <g transform="translate(54 155)">
+    <text class="num" y="23">01</text><text x="49" y="25" class="section">Prepare data</text>
+    <ellipse cx="214" cy="156" rx="177" ry="82" fill="url(#back)"/>
+    <g transform="translate(110 86) matrix(.81 .24 -.51 .36 64 0)">
+      <use href="#slice" y="104"/><use href="#slice" y="52"/><use href="#slice"/>
+    </g>
+    <path d="M101 95V73H126M305 73H329V95M101 216V240H125M305 240H329V216" class="line"/>
+    <g transform="translate(296 166)">
+      <circle r="36" fill="#fff" stroke="#113e56" stroke-width="5"/>
+      <path d="M26 26L59 59" stroke="#113e56" stroke-width="12" stroke-linecap="round"/>
+      <path d="M-17 1L-5 13 18-12" stroke="#10877f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    </g>
+    <use href="#existing" x="12" y="265"/><text x="37" y="272" class="id">discover-vem-datasets</text>
+    <text x="37" y="300" class="ex">Find public data and check</text>
+    <text x="37" y="328" class="ex">sampling and access conditions</text>
+    <use href="#existing" x="12" y="377"/><text x="37" y="384" class="id">register-serial-em</text>
+    <text x="37" y="412" class="ex">Align serial sections and inspect</text>
+    <text x="37" y="440" class="ex">continuity across the stack</text>
+  </g>
+  <g transform="translate(549 155)">
+    <text class="num" y="23">02</text><text x="49" y="25" class="section">Reconstruct</text>
+    <ellipse cx="202" cy="156" rx="177" ry="82" fill="url(#back)"/>
+    <g transform="translate(55 65)">
+      <path d="M26 69L172 16 278 61 132 115Z" fill="#d3e8ea" stroke="#345a70" stroke-width="2"/>
+      <path d="M26 69V131L132 183V115Z" fill="#c4dae4" stroke="#345a70" stroke-width="2"/>
+      <path d="M132 115L278 61V124L132 183Z" fill="#e2eeee" stroke="#345a70" stroke-width="2"/>
+      <path d="M57 57C76 66 77 107 104 112S134 120 149 112S162 91 204 106 M109 87Q83 90 53 131 M116 97Q99 32 146 15 M131 39Q150 39 168 5" stroke="#245a81" stroke-width="13" fill="none" stroke-linecap="round"/>
+      <path d="M54 54C75 65 78 98 104 108S133 116 148 108" stroke="#80b5d5" stroke-width="3" fill="none"/>
+      <circle cx="112" cy="97" r="27" fill="#45799e" stroke="#1f506c" stroke-width="3"/>
+      <circle cx="104" cy="91" r="9" fill="#a8cde4"/>
+      <use href="#bean" transform="translate(157 54) rotate(-26) scale(.81)"/>
+      <use href="#bean" transform="translate(173 131) rotate(-19) scale(.65)"/>
+    </g>
+    <use href="#existing" x="12" y="265"/><text x="37" y="272" class="id">segneuron-inference</text>
+    <text x="37" y="300" class="ex">Reconstruct neuronal instances</text>
+    <use href="#existing" x="12" y="335"/><text x="37" y="342" class="id">mitonet-inference</text>
+    <text x="37" y="370" class="ex">Segment mitochondria</text>
+    <use href="#existing" x="12" y="405"/><text x="37" y="412" class="id">bootstrap-em-segmentation</text>
+    <text x="37" y="440" class="ex">Adapt models to new volumes</text>
+  </g>
+  <g transform="translate(1014 155)">
+    <text class="num" y="23">03</text><text x="49" y="25" class="section">Annotate &amp; review</text>
+    <ellipse cx="210" cy="156" rx="177" ry="82" fill="url(#back)"/>
+    <g transform="translate(64 94)">
+      <rect x="144" y="8" width="151" height="115" fill="white" stroke="#214e65" stroke-width="3"/>
+      <path d="M223 38h52m-52 30h52m-52 30h52" stroke="#7194a1" stroke-width="4"/>
+      <path d="M199 33l6 6 10-12m-16 36 6 6 10-12" stroke="#10877f" stroke-width="4" fill="none"/>
+      <circle cx="207" cy="96" r="6" stroke="#b05b23" stroke-width="3" fill="none"/>
+      <use href="#slice" transform="translate(0 5) scale(.91)"/>
+      <path d="M68 79L75 59 107 48 135 56 141 70 121 85 88 89Z" fill="#2ca994" fill-opacity=".32" stroke="#046e66" stroke-width="3"/>
+      <g fill="#fff" stroke="#046e66" stroke-width="2.4">
+        <circle cx="68" cy="79" r="4"/><circle cx="75" cy="59" r="4"/>
+        <circle cx="107" cy="48" r="4"/><circle cx="135" cy="56" r="4"/>
+        <circle cx="141" cy="70" r="4"/><circle cx="121" cy="85" r="4"/><circle cx="88" cy="89" r="4"/>
+      </g>
+      <path d="M141 70l7-24 70-66 17 18-71 65Z" fill="url(#capsule)" stroke="#6f4229" stroke-width="2.5"/>
+      <path d="M141 70l7-24 16 17Z" fill="white" stroke="#6f4229" stroke-width="2"/>
+    </g>
+    <use href="#updated" x="12" y="265"/><text x="37" y="272" class="id">suggest-em-annotations</text>
+    <text x="37" y="300" class="ex">Select regions for expert review</text>
+    <use href="#new" x="12" y="335"/><text x="37" y="342" class="id">em-annotation-workbench</text>
+    <text x="37" y="370" class="ex">Collect offline points and outlines</text>
+    <use href="#updated" x="12" y="405"/><text x="37" y="412" class="id">review-em-segmentation</text>
+    <text x="37" y="440" class="ex">Check masks and reader agreement</text>
+  </g>
+  <g transform="translate(54 654)">
+    <text class="num" y="23">04</text><text x="49" y="25" class="section">Measure spatial relationships</text>
+    <g transform="translate(9 80)">
+      <circle cx="104" cy="104" r="102" fill="url(#back)"/>
+      <use href="#bean" transform="translate(11 81) rotate(-35) scale(.91)"/>
+      <path d="M134 127Q166 105 188 127Q218 157 189 176Q168 192 140 168Q113 154 134 127Z" fill="url(#capsule)" stroke="#93532c" stroke-width="3"/>
+      <path d="M102 76L138 121M87 88L117 64M124 132L154 108" class="line"/>
+      <path d="M106 87L102 76 112 83M129 114L138 121 134 110" class="line"/>
+      <text x="134" y="87" font-size="21" font-style="italic">d</text>
+    </g>
+    <use href="#new" x="246" y="100"/><text x="270" y="107" class="id">em-organelle-spatial-analysis</text>
+    <text x="270" y="145" class="ex">Measure 2D and 3D proximity</text>
+    <text x="270" y="176" class="ex">by object, boundary or tissue unit</text>
+    <path class="hair" d="M270 200H655"/>
+    <text x="270" y="237" class="ex">Map size and density gradients</text>
+    <text x="270" y="268" class="ex">along a calibrated axis</text>
+  </g>
+  <g transform="translate(783 654)">
+    <text class="num" y="23">05</text><text x="49" y="25" class="section">Visualize &amp; edit</text>
+    <g transform="translate(0 86)">
+      <circle cx="115" cy="102" r="101" fill="url(#back)"/>
+      <path d="M13 67L123 18 212 63 104 113Z" fill="#bfd8dd" stroke="#24495f" stroke-width="2.5"/>
+      <path d="M13 67V120L104 167V113Z" fill="#83a9ba" stroke="#24495f" stroke-width="2.5"/>
+      <path d="M104 113V167L212 115V63Z" fill="#5b8299" stroke="#24495f" stroke-width="2.5"/>
+      <use href="#bean" transform="translate(42 63) rotate(-19) scale(.75)"/>
+      <g transform="translate(100 90)">
+        <rect width="121" height="88" rx="6" fill="#173c53"/>
+        <path d="M9 10H113M9 78H113" stroke="#fff" stroke-width="6" stroke-dasharray="10 9"/>
+        <path d="M49 25L82 44 49 63Z" fill="#8ce6cd"/>
+      </g>
+    </g>
+    <use href="#updated" x="247" y="87"/><text x="272" y="94" class="id">cloudvolume-video</text>
+    <text x="272" y="125" class="ex">Tour fields, overlays and meshes</text>
+    <use href="#updated" x="247" y="166"/><text x="272" y="173" class="id">blender-em-cutaway</text>
+    <text x="272" y="204" class="ex">Compare cutaways at matched scale</text>
+    <use href="#new" x="247" y="245"/><text x="272" y="252" class="id">em-scientific-film</text>
+    <text x="272" y="283" class="ex">Edit shots, sound and subtitles</text>
+  </g>
+  <text x="54" y="1034" class="tag">Use each skill independently or pass verified outputs between tools.</text>
+  <text x="1446" y="1034" text-anchor="end" class="tag">Schematic illustrations</text>
+</svg>

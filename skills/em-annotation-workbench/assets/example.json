@@ -1,0 +1,11 @@
+{
+  "pixels_reviewed": false,
+  "purpose": "evaluation",
+  "readers": 2,
+  "classes": 2,
+  "fields": [
+    {"image": "shape-1.png", "spacing_nm_yx": [8, 8]},
+    {"image": "shape-2.png", "spacing_nm_yx": [8, 8]},
+    {"image": "shape-3.png", "spacing_nm_yx": [8, 8]}
+  ]
+}

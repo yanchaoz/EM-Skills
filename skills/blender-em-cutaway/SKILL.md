@@ -38,6 +38,16 @@ Use the existing stages that match the task; do not rerun expensive work merely 
 
 The included tools support local uint8 ZYX TIFF/NPY inputs. Other storage formats require an explicitly verified adapter before use. They do not download data, install Blender, launch remote jobs, or authorize publication.
 
+## Compare multiple specimens
+
+For a matched panel or a film cut, lock the physical camera span per output pixel, orientation and reflection. Use each volume's own XYZ sampling; do not fit every object independently to a full frame. For each matched pose, check the original PNGs against their completed render manifests:
+
+```bash
+python scripts/compare_projections.py --panel first/render_manifest.json first/render.png --panel second/render_manifest.json second/render.png --out comparison.json
+```
+
+The Pillow-based check compares both orthographic axes, file hashes, handedness and camera rotation. Inspect the returned native spacings and independently verify landmark orientation, mesh alignment and display settings. Different sampling is not different magnification. A common projection does not prove registration. For synchronized rotations, verify corresponding poses, duration and angular phase; never infer intermediate frames from one pose. Maintain a common pixel scale through layout and film export; letterbox panels rather than stretching them.
+
 ## Tools and acceptance
 
 - `scripts/make_demo.py`: create a small, explicitly synthetic technical fixture, not biological evidence.

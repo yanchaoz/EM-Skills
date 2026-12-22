@@ -15,6 +15,7 @@ Treat this Skill as a set of presentation and verification capabilities. Route t
 | Generate a viewer state/URL or safely serve local precomputed data | `precomputed handoff` or `serve` | `neuroglancer_precomputed.py` |
 | Inspect datasets, scales, bounds, alignment, or mesh availability | `audit` or `mesh audit` | `cloudvolume_video.py`, `cloudvolume_mesh.py` |
 | Plan a local-field story before rendering | `storyboard` | `cloudvolume_video.py` |
+| Compare raw, semantic or instance stages at one verified field | Calibrated reveal GIF and lossless stills | `field_wipe.py` |
 | Render raw/segmentation overlays, density maps, and a smooth local camera tour | `render` | `cloudvolume_video.py` |
 | Retrieve an existing mesh or extract one from a bounded 3D label ROI | `mesh export` | `cloudvolume_mesh.py` |
 | Preview a mesh from four angles or make a headless turntable | `mesh storyboard` or `mesh render` | `cloudvolume_mesh.py` |
@@ -71,6 +72,12 @@ before conversion or serving. Generate large interactive mip pyramids only
 through an explicit pinned backend; never average categorical instance IDs.
 
 Mesh export/storyboard/render commands refuse to overwrite existing artifacts. Use `--force` only after reviewing the target.
+
+## Raw-only tours and fixed-field comparisons
+
+For a raw-only specimen, use a fresh output root. Inspect focus, contrast, seams, clipping, missing pixels and noise at the **detail** scale, not just preview coverage. Record selection criteria, any global display window and rejected coordinates separately. Presentation choices are not an evaluation sample.
+
+For two to five stages of one field, export registered 2D NPY planes, adapt [reveal.example.json](assets/reveal.example.json) and run `python scripts/field_wipe.py reveal.json derived/reveal` (NumPy and Pillow). The raw input is uint8; semantic input is binary, instances use positive IDs. Set `aligned_yx` only after reviewing landmarks, bounds and sampling. Use a shared square-pixel grid. Each stage may be raw, semantic or instance, including successive pre/post instance maps. Check the stage PNGs and decoded GIF; GIF colors are for display only. Stable ID colors are not biological classes or proof of correspondence. For editorial sequences, pass approved PNGs or MP4 to the optional `em-scientific-film` skill.
 
 ## Design a local-field presentation
 
